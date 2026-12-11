@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediRDV – Prise de rendez-vous médical</title>
+<style>
+:root{--ink:#0b2545;--tx:#16283b;--mut:#5d6f80;--bg:#f3f6f9;--card:#fff;--line:#dfe7ee;--acc:#0e7c86;--acc2:#0a626b;--soft:#e4f2f3;--red:#b4402b;--r:14px}
+@media(prefers-color-scheme:dark){:root{--tx:#e6eef4;--mut:#9fb0be;--bg:#0c1722;--card:#14263a;--line:#26405a;--acc:#3cb5ae;--acc2:#6fd6cf;--soft:#173a45;--red:#ef8a76}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.app.noside{grid-template-columns:minmax(0,1fr)}.noside .side{display:none}
+.side{background:linear-gradient(180deg,#0b2545,#09192f);color:#d8e4f0;padding:22px 14px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:#fff;padding:0 8px}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{display:flex;align-items:center;gap:12px;border:0;background:none;color:#b9cadb;padding:11px 12px;border-radius:10px;font:inherit;cursor:pointer;text-align:left;white-space:nowrap}
+#nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#nav button[aria-current=true]{background:#e4f2f3;color:#0a626b;font-weight:600}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.14)}
+.me b{display:block;color:#fff;font-size:14px;line-height:1.25}.me small{color:#9fb3c8;font-size:13px}
+#out{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.25);color:#d8e4f0;border-radius:9px;padding:7px;cursor:pointer;display:grid}
+#out:hover{background:rgba(255,255,255,.1)}
+.av{width:40px;height:40px;border-radius:50%;background:#13a8a0;color:#032b29;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.av.lg{width:54px;height:54px;font-size:18px;background:var(--soft);color:var(--acc2)}
+main{padding:34px clamp(18px,4vw,52px);max-width:1060px;width:100%}.noside main{max-width:none;padding:0}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px;line-height:1.2}h2{font-size:18px;margin:0 0 10px;letter-spacing:-.01em}p.sub{color:var(--mut);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.card.doc:hover,.card.rv:hover{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--tx)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{background:var(--acc);color:#fff;border:0;padding:11px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--acc2)}.btn.sec{background:none;color:var(--acc2);border:1px solid var(--acc)}.btn.sec:hover{background:var(--soft)}.btn.red{background:none;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:7px 12px;font-size:14px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.sp{justify-content:space-between}
+.slot{background:var(--soft);color:var(--acc2);border:1px solid transparent;padding:7px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:14px}
+.slot:hover{border-color:var(--acc)}.slot[aria-pressed=true]{background:var(--acc);color:#fff}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--acc2)}
+.tag.annule,.tag.impayee{background:#f7e1dc;color:#8a2c1b}.tag.termine,.tag.payee{background:#dfeee0;color:#25602b}
+.dblock{width:58px;text-align:center;border-radius:12px;background:var(--soft);color:var(--acc2);padding:7px 0;line-height:1.1;flex:none}
+.dblock b{display:block;font-size:23px}.dblock span{font-size:13px}
+.muted{color:var(--mut);font-size:14px}.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b2545;color:#fff;padding:11px 20px;border-radius:10px;display:none;max-width:90%;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.err{background:#b4402b}.mb{margin-bottom:14px}.tabs{display:flex;gap:6px;margin-bottom:22px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs .btn{flex:1;border:0}.tabs .btn.sec{background:none;color:var(--mut)}
+.split{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.brand{background:radial-gradient(circle at 85% 10%,rgba(19,168,160,.35),transparent 45%),linear-gradient(160deg,#0b2545,#09192f);color:#fff;padding:clamp(28px,6vw,72px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.brand h1{font-size:clamp(30px,4vw,44px);line-height:1.1;max-width:14em}.brand p{color:#b9cadb;max-width:30em;margin:0;font-size:17px}
+.brand ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px}.brand li{display:flex;gap:10px;align-items:center;color:#e4eef7}.brand li svg{color:#13a8a0}
+.authbox{align-self:center;width:100%;max-width:440px;margin:0 auto;padding:32px 22px}.authbox h2{font-size:24px;margin-bottom:18px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;gap:10px}
+#nav{order:3;width:100%;flex-direction:row;overflow-x:auto}.me{margin:0 0 0 auto;border:0;padding:0}.me .t{display:none}#out{margin-left:6px}
+.split{grid-template-columns:1fr}.brand{padding:28px 22px;min-height:0}.brand ul,.brand p{display:none}main{padding:22px 16px}}
+@media print{.side,.noprint,#toast{display:none!important}.app{display:block}.card{border:0}}
+
+body{background:radial-gradient(1100px 480px at 95% -10%,#d3ecee 0,transparent 60%),var(--bg);background-attachment:fixed}
+@media(prefers-color-scheme:dark){body{background:var(--bg)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+main>*{animation:up .45s ease both}main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}
+@media(prefers-reduced-motion:reduce){main>*{animation:none}}
+.card{box-shadow:0 1px 2px rgba(11,37,69,.04),0 10px 26px -14px rgba(11,37,69,.16);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.doc{border-top:3px solid var(--acc)}.card.doc:hover,.card.rv:hover{transform:translateY(-2px);box-shadow:0 16px 32px -16px rgba(11,37,69,.32)}
+.hero{background:linear-gradient(120deg,#0b2545 0%,#0e5a66 62%,#13a8a0 135%);color:#fff;border-radius:22px;padding:30px 32px;margin-bottom:22px;position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.hero::after{content:"";position:absolute;right:-70px;top:-80px;width:270px;height:270px;border-radius:50%;border:40px solid rgba(255,255,255,.07);pointer-events:none}
+.hero>*{position:relative;z-index:1}.hero h1{color:#fff;margin:0 0 4px}.hero p{margin:0;color:#cfe3ee}
+.btn.light{background:#fff;color:#0a626b}.btn.light:hover{background:#e4f2f3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--acc),#13a8a0)}
+.stat:hover{transform:translateY(-3px);border-color:var(--acc)}
+.stat b{font-size:36px;line-height:1;letter-spacing:-.03em;color:var(--acc2)}.stat span{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 15px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--acc);color:var(--acc2);background:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:12px}.meta span{display:inline-flex;align-items:center;gap:6px}.meta svg{width:16px;height:16px;color:var(--acc)}
+.brand{position:relative;overflow:hidden}.brand>*{position:relative;z-index:1}
+.brand>.orb{position:absolute;z-index:0;border-radius:50%;pointer-events:none}
+.o1{width:400px;height:400px;right:-150px;bottom:-130px;border:56px solid rgba(19,168,160,.16)}.o2{width:170px;height:170px;left:-60px;top:-60px;background:rgba(255,255,255,.05)}
+.brand li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:10px 14px;border-radius:12px;backdrop-filter:blur(4px)}
+.authbox{background:var(--card);border-radius:22px;border:1px solid var(--line);box-shadow:0 24px 50px -26px rgba(11,37,69,.35);padding:34px 30px;margin:24px auto}
+.split>.authbox{align-self:center}.empty{background:linear-gradient(180deg,var(--card),var(--soft))}
+#nav button[aria-current=true]{box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+@media(max-width:860px){.hero{padding:22px 20px}.authbox{margin:18px;width:auto}}
+.hero h1 .i{width:28px;height:28px;vertical-align:-4px;margin-right:10px;color:#13a8a0}.stat .i{width:26px;height:26px;color:var(--acc);margin-bottom:8px}.slot .i{width:14px;height:14px;vertical-align:-2px;margin-left:4px}
+</style></head><body>
+<div class="app noside" id="app"><aside class="side"><div class="logo"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#13a8a0"/><path d="M14 7v14M7 14h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>MediRDV</div><nav id="nav" hidden aria-label="Navigation principale"></nav>
+<div class="me"><div class="av" id="av"></div><div class="t"><b id="who"></b><small id="mrole"></small></div>
+<button id="out" aria-label="Se déconnecter" title="Se déconnecter"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9"/></svg></button></div></aside>
+<main id="view"></main></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=d=>new Date(d).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const ini=n=>n.replace(/^(dr|docteur|pr)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const IC={x:'<path d="M18 6 6 18M6 6l12 12"/>',steth:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',price:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',rdv:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',dossier:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',fact:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',agenda:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',patients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const money=n=>Number(n).toLocaleString('fr-FR')+' Ar';
+const LBL={confirme:'Confirmé',annule:'Annulé',termine:'Terminé',impayee:'À payer',payee:'Payée'};
+let me=null,tab=null,authMode='login',pick=null;
+async function api(m,u,b){const [pa,qs]=u.split('?');const r=await fetch('api.php?r='+pa.slice(4)+(qs?'&'+qs:''),{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'fetch'},body:b?JSON.stringify(b):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Erreur');return d}
+function toast(t,err){const e=$('#toast');e.textContent=t;e.className=err?'err':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+const run=async f=>{try{await f()}catch(e){toast(e.message,true)}};
+const TABS={patient:[['home','Accueil'],['search','Trouver un médecin'],['rdv','Mes rendez-vous'],['dossier','Mon dossier médical'],['fact','Factures']],
+  medecin:[['home','Accueil'],['agenda','Mon agenda'],['rdv','Rendez-vous'],['patients','Dossiers patients'],['fact','Facturation']]};
+async function boot(){try{me=await api('GET','/api/me')}catch{me=null}shell()}
+function shell(){
+  $('#app').classList.toggle('noside',!me);$('#nav').hidden=!me;if(me){$('#who').textContent=me.nom;$('#mrole').textContent=me.role==='medecin'?'Médecin'+(me.specialite?' · '+me.specialite:''):'Patient';$('#av').textContent=ini(me.nom)}
+  if(!me)return authView();
+  if(!tab||!TABS[me.role].some(t=>t[0]===tab))tab=TABS[me.role][0][0];
+  $('#nav').innerHTML=TABS[me.role].map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="true"':''}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('');
+  run(()=>VIEWS[me.role+'_'+tab]())}
+function authView(){const reg=authMode==='register';
+  $('#view').innerHTML=`<div class="split"><section class="brand"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#13a8a0"/><path d="M14 7v14M7 14h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><h1>Votre santé, sans file d'attente.</h1><p>Trouvez un médecin, choisissez un créneau et retrouvez vos rendez-vous, dossiers et factures au même endroit.</p><ul><li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>Créneaux disponibles en temps réel</li><li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>Dossier médical centralisé</li><li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>Factures consultables à tout moment</li></ul><div class="orb o1"></div><div class="orb o2"></div></section><div class="authbox"><h2>${reg?'Créer votre compte':'Bon retour parmi nous'}</h2><div class="tabs"><button class="btn ${reg?'sec':''} sm" data-auth="login">Connexion</button><button class="btn ${reg?'':'sec'} sm" data-auth="register">Créer un compte</button></div>
+  <form data-form="${reg?'register':'login'}" novalidate>
+  ${reg?`<div class="mb"><label for="role">Je suis</label><select id="role" name="role"><option value="patient">Patient</option><option value="medecin">Médecin</option></select></div>
+  <div class="mb"><label for="nom">Nom complet</label><input id="nom" name="nom" required maxlength="100"></div>`:''}
+  <div class="mb"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+  <div class="mb"><label for="pw">Mot de passe${reg?' (8 caractères minimum)':''}</label><input id="pw" name="password" type="password" required autocomplete="${reg?'new-password':'current-password'}"></div>
+  ${reg?`<div class="mb"><label for="tel">Téléphone (facultatif)</label><input id="tel" name="tel" type="tel"></div>
+  <div id="med" hidden><div class="mb"><label for="sp">Spécialité</label><input id="sp" name="specialite" placeholder="Ex. Cardiologie"></div>
+  <div class="mb"><label for="vi">Ville</label><input id="vi" name="ville"></div><div class="mb"><label for="ad">Adresse du cabinet</label><input id="ad" name="adresse"></div>
+  <div class="mb"><label for="ta">Tarif de consultation (Ar)</label><input id="ta" name="tarif" type="number" min="0" step="100"></div></div>`:''}
+  <button class="btn" style="width:100%">${reg?'Créer mon compte':'Se connecter'}</button></form></div></div>`;
+  const r=$('#role');if(r)r.onchange=()=>$('#med').hidden=r.value!=='medecin'}
+const slotsBtns=(a,med)=>a.length?a.map(s=>`<button class="slot" aria-pressed="false" data-act="pick" data-med="${med}" data-d="${esc(s.debut)}">${dt(s.debut)}</button>`).join(''):'<span class="muted">Aucun créneau libre pour le moment.</span>';
+const VIEWS={
+async patient_search(){const sp=await api('GET','/api/specialites');
+  $('#view').innerHTML=`<section class="hero"><div><h1>Trouver un médecin</h1><p>Recherchez, filtrez par spécialité, puis choisissez un créneau.</p></div></section>
+  <div class="chips"><button class="chip" data-act="chip" data-s="">Toutes</button>${sp.map(x=>`<button class="chip" data-act="chip" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <form class="card grid" data-form="search"><div><label for="q">Nom, spécialité, ville</label><input id="q" name="q"></div>
+  <div><label for="s">Spécialité</label><select id="s" name="specialite"><option value="">Toutes</option>${sp.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+  <div><label for="v">Ville</label><input id="v" name="ville"></div><div style="align-self:end"><button class="btn" style="width:100%">Rechercher</button></div></form><div id="res"></div>`;
+  await doSearch(new URLSearchParams())},
+async patient_rdv(){await rdvList()},async medecin_rdv(){await rdvList()},
+async patient_dossier(){await dossier(null)},
+async patient_fact(){await factures()},async medecin_fact(){await factures()},
+async medecin_agenda(){const s=await api('GET',`/api/medecins/${me.id}/slots`);
+  $('#view').innerHTML=`<h1>Mon agenda</h1><p class="sub">Publiez vos créneaux libres : les patients pourront les réserver.</p>
+  <form class="card grid" data-form="slots"><div><label for="d">Date</label><input id="d" name="date" type="date" required></div>
+  <div><label for="h1">De</label><input id="h1" name="h1" type="time" value="08:00" required></div><div><label for="h2">À</label><input id="h2" name="h2" type="time" value="12:00" required></div>
+  <div><label for="du">Durée (min)</label><select id="du" name="du"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div>
+  <div style="align-self:end"><button class="btn" style="width:100%">Ajouter les créneaux</button></div></form>
+  <div class="card"><h2>Créneaux libres à venir</h2><div class="row">${s.length?s.map(x=>`<span class="slot">${dt(x.debut)} <a href="#" data-act="delslot" data-id="${x.id}" aria-label="Supprimer le créneau" style="color:inherit">${ico('x')}</a></span>`).join(''):'<span class="muted">Aucun créneau libre.</span>'}</div></div>`},
+async medecin_patients(){const p=await api('GET','/api/patients');
+  $('#view').innerHTML=`<h1>Dossiers patients</h1><p class="sub">Vous accédez aux patients avec lesquels vous avez un rendez-vous.</p>
+  ${p.length?`<div class="card"><label for="ps">Patient</label><select id="ps" data-act="selpat"><option value="">Choisir…</option>${p.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></div><div id="dos"></div>`:'<div class="empty">Aucun patient pour le moment.</div>'}`}};
+async function homeView(){const [r,f]=await Promise.all([api('GET','/api/rdv'),api('GET','/api/factures')]),med=me.role==='medecin',n=new Date();
+  const up=r.filter(x=>x.statut==='confirme'&&new Date(x.debut)>n).sort((a,b)=>a.debut<b.debut?-1:1),due=f.filter(x=>x.statut==='impayee').length;
+  let st=[['Rendez-vous à venir',up.length,'rdv']];
+  if(med){const sl=await api('GET',`/api/medecins/${me.id}/slots`);st.push(['Créneaux libres',sl.length,'agenda'],['Patients suivis',new Set(r.filter(x=>x.statut!=='annule').map(x=>x.patient_id)).size,'patients'],['Factures impayées',due,'fact'])}
+  else st.push(['Consultations terminées',r.filter(x=>x.statut==='termine').length,'rdv'],['Factures à payer',due,'fact']);
+  const x=up[0],d=x&&new Date(x.debut);
+  $('#view').innerHTML=`<section class="hero"><div><h1>${ico('steth')}Bonjour ${esc(med?me.nom:me.nom.split(' ')[0])}</h1><p>${n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+  <button class="btn light" data-tab="${med?'agenda':'search'}">${med?'Gérer mon agenda':'Trouver un médecin'}</button></section>
+  <div class="stats">${st.map(([l,v,t])=>`<button class="stat" data-tab="${t}">${ico(t)}<b>${v}</b><span>${l}</span></button>`).join('')}</div><h2>Prochain rendez-vous</h2>`+
+  (x?`<div class="card rv"><div class="row"><div class="dblock"><b>${d.getDate()}</b><span>${d.toLocaleDateString('fr-FR',{month:'short'})}</span></div><div><b>${dt(x.debut)}</b><div class="muted">${med?'Patient : '+esc(x.patient_nom):esc(x.medecin_nom)+' · '+esc(x.specialite)}</div><div class="muted">Motif : ${esc(x.motif)}</div></div></div></div>`:'<div class="empty">Aucun rendez-vous à venir.</div>')}
+VIEWS.patient_home=VIEWS.medecin_home=homeView;
+async function doSearch(p){const m=await api('GET','/api/medecins?'+p);
+  $('#res').innerHTML=m.length?m.map(x=>`<div class="card doc"><div class="row sp"><div class="row"><div class="av lg">${ini(x.nom)}</div><div><h2 style="margin:0">${esc(x.nom)}</h2><span class="tag">${esc(x.specialite)}</span></div></div>
+  <button class="btn sec sm" data-act="slots" data-id="${x.id}">Voir les créneaux</button></div>
+  <div class="meta"><span>${ico('pin')}${esc(x.ville)}${x.adresse?' · '+esc(x.adresse):''}</span><span>${ico('price')}Consultation ${money(x.tarif)}</span>${x.tel?`<span>${ico('tel')}${esc(x.tel)}</span>`:''}</div><div id="sl${x.id}" class="mb"></div></div>`).join(''):'<div class="empty">Aucun médecin ne correspond à votre recherche.</div>'}
+async function rdvList(){const r=await api('GET','/api/rdv'),med=me.role==='medecin';
+  $('#view').innerHTML=`<h1>${med?'Rendez-vous':'Mes rendez-vous'}</h1><p class="sub">Historique complet, du plus récent au plus ancien.</p>`+(r.length?r.map(x=>`<div class="card rv"><div class="row sp"><div class="row"><div class="dblock"><b>${new Date(x.debut).getDate()}</b><span>${new Date(x.debut).toLocaleDateString('fr-FR',{month:'short'})}</span></div><div><b>${dt(x.debut)}</b><div class="muted">${med?'Patient : '+esc(x.patient_nom):esc(x.medecin_nom)+' · '+esc(x.specialite)}</div><div class="muted">Motif : ${esc(x.motif)}</div></div></div>
+  <div class="row"><span class="tag ${x.statut}">${LBL[x.statut]}</span>
+  ${x.statut==='confirme'?`<button class="btn red sm" data-act="cancel" data-id="${x.id}">Annuler</button>`:''}
+  ${med&&x.statut==='confirme'&&new Date(x.debut)<=new Date()?`<button class="btn sm" data-act="done" data-id="${x.id}">Marquer terminé</button>`:''}</div></div></div>`).join(''):'<div class="empty">Aucun rendez-vous.</div>')}
+async function dossier(pid){const url='/api/dossiers'+(pid?'?patient_id='+pid:''),d=await api('GET',url);
+  const html=`<div class="card"><h2>Ajouter une note</h2><form data-form="dossier" data-pid="${pid||''}"><div class="mb"><label for="t">Titre</label><input id="t" name="titre" required maxlength="120"></div>
+  <div class="mb"><label for="c">Contenu (antécédents, allergies, traitement, résultat…)</label><textarea id="c" name="contenu" rows="4" required maxlength="5000"></textarea></div><button class="btn">Enregistrer</button></form></div>`+
+  (d.length?d.map(x=>`<div class="card"><div class="row sp"><b>${esc(x.titre)}</b><span class="muted">${new Date(x.cree).toLocaleDateString('fr-FR')} · ${esc(x.auteur)}</span></div><p style="white-space:pre-wrap;margin:8px 0 0">${esc(x.contenu)}</p></div>`).join(''):'<div class="empty">Dossier vide.</div>');
+  if(pid)$('#dos').innerHTML=html;else $('#view').innerHTML='<h1>Mon dossier médical</h1><p class="sub">Visible par vous seul·e et par les médecins que vous avez consultés.</p>'+html}
+async function factures(){const f=await api('GET','/api/factures'),med=me.role==='medecin';let todo=[];
+  if(med){todo=(await api('GET','/api/rdv')).filter(x=>x.statut==='termine'&&!x.facture_id)}
+  $('#view').innerHTML=`<h1>${med?'Facturation':'Factures'}</h1><p class="sub">${med?'Facturez les consultations terminées et suivez les paiements.':'Vos factures de consultation.'}</p>`+
+  (todo.length?`<div class="card"><h2>À facturer</h2>${todo.map(x=>`<form class="row mb" data-form="invoice" data-id="${x.id}"><span style="flex:1">${dt(x.debut)} – ${esc(x.patient_nom)}</span><input name="montant" type="number" min="0" step="100" placeholder="Tarif par défaut" style="width:150px" aria-label="Montant"><button class="btn sm">Créer la facture</button></form>`).join('')}</div>`:'')+
+  (f.length?f.map(x=>`<div class="card"><div class="row sp"><div><b>Facture n° ${x.id}</b> – ${money(x.montant)}<div class="muted">${dt(x.debut)} · ${med?esc(x.patient_nom):esc(x.medecin_nom)}</div></div>
+  <div class="row"><span class="tag ${x.statut}">${LBL[x.statut]}</span>${med&&x.statut==='impayee'?`<button class="btn sm" data-act="pay" data-id="${x.id}">Marquer payée</button>`:''}<button class="btn sec sm noprint" data-act="print">Imprimer / PDF</button></div></div></div>`).join(''):'<div class="empty">Aucune facture.</div>')}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),k=f.dataset.form;
+  run(async()=>{
+  if(k==='login'||k==='register'){if(!d.email||!d.password)throw new Error('E-mail et mot de passe requis');me=await api('POST','/api/'+k,d);tab=null;shell()}
+  else if(k==='search'){await doSearch(new URLSearchParams(d))}
+  else if(k==='slots'){const out=[],step=+d.du;let t=new Date(`${d.date}T${d.h1}`),end=new Date(`${d.date}T${d.h2}`);
+    if(isNaN(t)||isNaN(end)||end<=t)throw new Error('Plage horaire invalide');
+    for(;t.getTime()+step*6e4<=end.getTime();t=new Date(t.getTime()+step*6e4))out.push(`${d.date}T${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`);
+    const r=await api('POST','/api/slots',{debuts:out});toast(r.ajoutes+' créneau(x) ajouté(s)');shell()}
+  else if(k==='book'){if(!pick)throw new Error('Choisissez un créneau');await api('POST','/api/rdv',{medecin_id:+pick.med,debut:pick.d,motif:d.motif});pick=null;toast('Rendez-vous confirmé');tab='rdv';shell()}
+  else if(k==='dossier'){await api('POST','/api/dossiers',{...d,patient_id:f.dataset.pid||undefined});toast('Note enregistrée');f.dataset.pid?dossier(f.dataset.pid):shell()}
+  else if(k==='invoice'){await api('POST','/api/factures',{rdv_id:+f.dataset.id,montant:d.montant});toast('Facture créée');shell()}})});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-tab],[data-auth],#out');if(!el)return;
+  if(el.matches('[data-act=delslot]')||el.matches('a'))e.preventDefault();
+  run(async()=>{const a=el.dataset.act,id=el.dataset.id;
+  if(el.id==='out'){await api('POST','/api/logout');me=null;authMode='login';shell()}
+  else if(el.dataset.tab){tab=el.dataset.tab;shell()}else if(el.dataset.auth){authMode=el.dataset.auth;authView()}
+  else if(a==='chip'){$('#s').value=el.dataset.s;$('form[data-form=search] button').click()}
+  else if(a==='slots'){const box=$('#sl'+id);box.innerHTML='<div class="row" style="margin-top:10px">'+slotsBtns(await api('GET',`/api/medecins/${id}/slots`),id)+'</div>'}
+  else if(a==='pick'){pick={med:el.dataset.med,d:el.dataset.d};document.querySelectorAll('[data-act=pick]').forEach(b=>b.setAttribute('aria-pressed',b===el));
+    document.querySelectorAll('form[data-form=book]').forEach(f=>f.remove());
+    el.closest('.card').insertAdjacentHTML('beforeend',`<form data-form="book" class="row" style="margin-top:12px"><input name="motif" required maxlength="300" placeholder="Motif de la consultation" aria-label="Motif" style="flex:1;min-width:200px"><button class="btn">Confirmer ${esc(dt(pick.d))}</button></form>`)}
+  else if(a==='delslot'){await api('DELETE','/api/slots/'+id);shell()}
+  else if(a==='cancel'){if(confirm('Annuler ce rendez-vous ?')){await api('POST',`/api/rdv/${id}/annuler`);toast('Rendez-vous annulé');shell()}}
+  else if(a==='done'){await api('POST',`/api/rdv/${id}/terminer`);shell()}
+  else if(a==='pay'){await api('POST',`/api/factures/${id}/payer`);shell()}
+  else if(a==='print'){window.print()}})});
+document.addEventListener('change',e=>{if(e.target.dataset.act==='selpat')run(async()=>{e.target.value?await dossier(e.target.value):$('#dos').innerHTML=''})});
+boot();
+</script></body></html>
